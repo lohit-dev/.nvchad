@@ -6,7 +6,7 @@
 local M = {}
 
 M.base46 = {
-  theme = "aylin",
+  theme = "vesper",
   transparency = true,
 
   hl_override = {

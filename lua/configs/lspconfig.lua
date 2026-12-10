@@ -5,12 +5,40 @@ require("diagnostic_virtual_text").apply()
 
 -- TypeScript 7+ (Go port, formerly previewed as tsgo) provides native LSP via `tsc`
 vim.lsp.config("yamlls", {
-  filetypes = { "yaml", "yaml.gitlab", "yaml.helm-values" },
+  filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab", "yaml.helm-values" },
   settings = {
     yaml = {
       format = { enable = true },
       schemas = {
         ["https://json.schemastore.org/github-workflow.json"] = "/.github/workflows/*",
+        ["https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json"] = {
+          "compose.yaml",
+          "compose.yml",
+          "compose.*.yaml",
+          "compose.*.yml",
+          "docker-compose.yaml",
+          "docker-compose.yml",
+          "docker-compose.*.yaml",
+          "docker-compose.*.yml",
+        },
+        kubernetes = {
+          "**/k8s/**/*.yaml",
+          "**/k8s/**/*.yml",
+          "**/kubernetes/**/*.yaml",
+          "**/kubernetes/**/*.yml",
+          "**/*deployment*.yaml",
+          "**/*deployment*.yml",
+          "**/*service*.yaml",
+          "**/*service*.yml",
+          "**/*configmap*.yaml",
+          "**/*configmap*.yml",
+          "**/*secret*.yaml",
+          "**/*secret*.yml",
+          "**/*ingress*.yaml",
+          "**/*ingress*.yml",
+          "**/*pod*.yaml",
+          "**/*pod*.yml",
+        },
       },
     },
   },

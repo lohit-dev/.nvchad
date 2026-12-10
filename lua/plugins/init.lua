@@ -1,5 +1,11 @@
 return {
   {
+    "sindrets/diffview.nvim",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    cmd = { "DiffviewOpen", "DiffviewFileHistory" },
+  },
+
+  {
     "nvim-telescope/telescope.nvim",
     opts = function()
       require "configs.telescope"

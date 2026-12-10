@@ -18,13 +18,19 @@ vim.filetype.add {
 }
 vim.treesitter.language.register("yaml", "yaml.docker-compose")
 
--- Keep comments on one line: don't continue leaders on Enter or o/O, and don't
--- auto-wrap comment text. Reapply locally in case a filetype plugin adds them.
-opt.formatoptions:remove({ "c", "r", "o" })
+-- Auto-wrap comments at 80 columns, but keep automatic comment leaders off for
+-- Enter and o/O. Don't auto-wrap regular code lines.
+opt.textwidth = 80
+opt.formatoptions:append "c"
+opt.formatoptions:remove { "r", "o", "t" }
 vim.api.nvim_create_autocmd({ "FileType", "BufEnter" }, {
-  group = vim.api.nvim_create_augroup("DisableCommentContinuation", { clear = true }),
+  group = vim.api.nvim_create_augroup("CommentWrapping", { clear = true }),
   callback = function(args)
-    vim.bo[args.buf].formatoptions = vim.bo[args.buf].formatoptions:gsub("[cro]", "")
+    local formatoptions = vim.bo[args.buf].formatoptions:gsub("[rot]", "")
+    if not formatoptions:find("c", 1, true) then
+      formatoptions = formatoptions .. "c"
+    end
+    vim.bo[args.buf].formatoptions = formatoptions
   end,
 })
 

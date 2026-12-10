@@ -21,6 +21,8 @@ end
 map("n", "'", open_projects, { desc = "Find projects" })
 map("n", "<leader>p", open_projects, { desc = "Find projects" })
 
+map("n", "<leader>dd", "<cmd>DiffviewOpen<cr>", { desc = "Open Git diff view" })
+
 map("n", "U", function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   local char = vim.api.nvim_buf_get_text(0, row - 1, col, row - 1, col + 1, {})[1]
@@ -48,12 +50,39 @@ end, { desc = "Toggle diagnostic text" })
 map("n", "<leader>tn", function()
   vim.wo.number = not vim.wo.number
 end, { desc = "Toggle line numbers" })
+local statusline_state_file = vim.fn.stdpath "state" .. "/statusline"
+
+local function statusline_save(enabled)
+  vim.fn.mkdir(vim.fn.fnamemodify(statusline_state_file, ":h"), "p")
+  local f = io.open(statusline_state_file, "w")
+  if f then
+    f:write(tostring(enabled))
+    f:close()
+  end
+end
+
+local function statusline_load()
+  local f = io.open(statusline_state_file, "r")
+  if f then
+    local enabled = f:read "*l" == "true"
+    f:close()
+    vim.o.laststatus = enabled and 2 or 0
+  end
+end
+
+statusline_load()
+map("n", "<leader>ts", function()
+  local enabled = vim.o.laststatus == 0
+  vim.o.laststatus = enabled and 2 or 0
+  statusline_save(enabled)
+end, { desc = "Toggle statusline" })
 
 -- Register the toggle with WhichKey explicitly so it appears in the popup.
 require("which-key").add {
   { "<leader>t", group = "Toggle" },
   { "<leader>td", desc = "Toggle diagnostic text" },
   { "<leader>tn", desc = "Toggle line numbers" },
+  { "<leader>ts", desc = "Toggle statusline" },
 }
 
 -- override NvChad's <leader>th (themes) → inlay hints toggle
