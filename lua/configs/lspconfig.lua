@@ -44,6 +44,12 @@ vim.lsp.config("yamlls", {
   },
 })
 
+-- sqlls provides SQL completions and diagnostics. A project .sqllsrc.json can
+-- add a PostgreSQL connection for table and column completions.
+vim.lsp.config("sqlls", {
+  root_markers = { ".sqllsrc.json", ".git" },
+})
+
 local servers = {
   "html",
   "cssls",
@@ -54,6 +60,7 @@ local servers = {
   "dockerls",
   "docker_compose_language_service",
   "yamlls",
+  "sqlls",
 }
 vim.lsp.enable(servers)
 

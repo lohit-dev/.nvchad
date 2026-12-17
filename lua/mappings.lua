@@ -1,27 +1,42 @@
 require "nvchad.mappings"
 
 local map = vim.keymap.set
+local devops = require "devops"
 
 map("n", ";", ":", { desc = "CMD enter command mode" })
 
 -- projects
 local function open_projects()
-  -- Ensure telescope is loaded, then ensure the extension is registered,
-  -- then open the picker. This is safe to call multiple times.
   local ok, telescope = pcall(require, "telescope")
   if not ok then
     vim.notify("telescope.nvim is not available", vim.log.levels.ERROR)
     return
   end
-  if not telescope.extensions.projects then
-    telescope.load_extension "projects"
+
+  local projects = telescope.extensions and telescope.extensions.projects
+  if not projects or type(projects.projects) ~= "function" then
+    local loaded, extension = pcall(telescope.load_extension, "projects")
+    if not loaded then
+      vim.notify("Could not load Telescope projects: " .. tostring(extension), vim.log.levels.ERROR)
+      return
+    end
+    projects = extension or (telescope.extensions and telescope.extensions.projects)
   end
-  telescope.extensions.projects.projects {}
+
+  if not projects or type(projects.projects) ~= "function" then
+    vim.notify("Telescope projects extension is unavailable", vim.log.levels.ERROR)
+    return
+  end
+  projects.projects {}
 end
-map("n", "'", open_projects, { desc = "Find projects" })
+map("n", "'", open_projects, { desc = "Find projects", nowait = true })
 map("n", "<leader>p", open_projects, { desc = "Find projects" })
 
 map("n", "<leader>dd", "<cmd>DiffviewOpen<cr>", { desc = "Open Git diff view" })
+map("n", "<leader>gi", "<cmd>Gitignore<cr>", { desc = "Generate .gitignore" })
+map("n", "<leader>df", devops.dockerfile, { desc = "Create Dockerfile starter" })
+map("n", "<leader>dc", devops.compose, { desc = "Create Compose starter" })
+map("n", "<leader>di", devops.search_docker_images, { desc = "Search Docker Hub images" })
 
 map("n", "U", function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))

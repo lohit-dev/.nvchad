@@ -6,6 +6,15 @@ return {
   },
 
   {
+    "kdheepak/lazygit.nvim",
+    dependencies = { "nvim-lua/plenary.nvim" },
+    cmd = { "LazyGit", "LazyGitConfig", "LazyGitCurrentFile", "LazyGitFilter", "LazyGitFilterCurrentFile" },
+    keys = {
+      { "<leader>lg", "<cmd>LazyGit<cr>", desc = "Open LazyGit" },
+    },
+  },
+
+  {
     "nvim-telescope/telescope.nvim",
     opts = function()
       require "configs.telescope"
@@ -60,6 +69,7 @@ return {
         "java",
         "python",
         "swift",
+        "sql",
         "toml",
         "dockerfile",
         "yaml",
